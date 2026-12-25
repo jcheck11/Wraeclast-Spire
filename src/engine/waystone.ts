@@ -31,7 +31,7 @@ export function WAYSTONE_SCALING(tier: number): TierScaling {
 
 export function rollWaystone(rng: RngStream, tier: number, exalted = 0, corrupted = false): WaystoneConfig {
   const scaling = WAYSTONE_SCALING(tier);
-  let count = scaling.mandatoryMods + exalted;
+  const count = scaling.mandatoryMods + exalted;
   const mods: string[] = [];
   const prefixes = rng.shuffle([...WAYSTONE_PREFIXES.map((m) => m.id)]);
   const suffixes = rng.shuffle([...WAYSTONE_SUFFIXES.map((m) => m.id)]);

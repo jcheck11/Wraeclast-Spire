@@ -125,7 +125,7 @@ for (const [angle, name, mods, text] of keystoneDefs) {
 
 function nearestSeeds(target: NodeSeed, pool: NodeSeed[], count: number): NodeSeed[] {
   const angDiff = (a: number, b: number) => {
-    let d = Math.abs(a - b) % 360;
+    const d = Math.abs(a - b) % 360;
     return d > 180 ? 360 - d : d;
   };
   return [...pool]

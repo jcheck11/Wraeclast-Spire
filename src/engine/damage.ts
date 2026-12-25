@@ -377,7 +377,7 @@ export function previewCardResolution(state: RunState, card: CardInstance, targe
   if (derived.hasSpecial('fire_convert') && damageType !== 'Fire') damageType = 'Fire';
   let baseDamage = def?.damage ?? 0;
   const extraRepeat = supports.reduce((a, s) => a + s.extraRepeat, 0);
-  let hits = (def?.times ?? 1) + extraRepeat;
+  const hits = (def?.times ?? 1) + extraRepeat;
   const aoe = def?.targets === 'all' || aoeConvert;
   if (aoeConvert && def?.targets === 'one') baseDamage = Math.floor(baseDamage * 0.7);
   const { finalDamage, crit } = computeRawDamage(mods, baseDamage, tags, ctx, {
