@@ -44,7 +44,7 @@ export const CardDefSchema = z.object({
   questTrack: z.string().optional(),
   exhausts: z.boolean().default(false),
   retains: z.boolean().default(false),
-  sockets: z.number().int().min(1).max(2).default(1),
+  sockets: z.number().int().min(1).max(3).default(1),
   text: z.string(),
 });
 export type CardDef = z.infer<typeof CardDefSchema>;

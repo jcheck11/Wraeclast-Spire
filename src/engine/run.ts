@@ -1,4 +1,6 @@
-import { produce, type Draft } from 'immer';
+import { produce, setAutoFreeze, type Draft } from 'immer';
+
+setAutoFreeze(false);
 import { z } from 'zod';
 import type {
   CardInstance, ClassId, EquipmentItem, GameAction, MetaProfile, RewardBundle,

@@ -15,7 +15,7 @@ export function WAYSTONE_SCALING(tier: number): TierScaling {
   const t = Math.max(0, Math.min(15, tier));
   const hp = 1 + t * 0.12;
   const dmg = 1 + t * 0.055;
-  const mandatoryMods = t === 0 ? 0 : t <= 2 ? t === 1 ? 1 : 2 : t <= 5 ? t <= 4 ? 3 : 3 : t <= 8 ? 4 : t <= 11 ? 5 : 6;
+  const mandatoryMods = t === 0 ? 0 : t === 1 ? 1 : t === 2 ? 2 : t === 3 ? 2 : t <= 5 ? 3 : t <= 8 ? 4 : t <= 11 ? 5 : 6;
   const eliteExtraMods = t <= 2 ? 0 : t <= 8 ? 1 : 2;
   const ascendancyPtCap = t === 0 ? 0 : t <= 2 ? 2 : t <= 5 ? 4 : t <= 8 ? 6 : 8;
   const shardMult = 1 + t * 0.38;

@@ -83,28 +83,27 @@ for (let i = 0; i < 30; i++) {
   seeds.push(minor(`n_mid_${i}`, `Mid Training ${++midMinorCount}`, sector, 240, angle, theme.stat, theme.value, `+${theme.value} ${theme.stat}`));
 }
 
-// Outer ring: r350, 33 nodes (21 minor + 12 notable) at every ~10.9 degrees.
-const outerNotableAngles = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 0];
-const outerNotableDefs: Record<number, [string, PassiveNode['modifiers'], string]> = {
-  30: ['Heart of Combustion', [mod('nt_combustion', 'nt_combustion', 'damage', 'increased', 20, { requiredTags: ['Fire'] })], '+20% increased Fire damage'],
-  60: ['Storm Arrowhead', [mod('nt_stormarrow', 'nt_stormarrow', 'damage', 'increased', 20, { requiredTags: ['Lightning'] })], '+20% increased Lightning damage'],
-  90: ['Astral Bulwark', [mod('nt_astral', 'nt_astral', 'max_es_pct', 'increased', 15)], '+15% increased Max Energy Shield'],
-  120: ['Miasma Weaver', [mod('nt_miasma', 'nt_miasma', 'poison_damage', 'increased', 35)], '+35% increased Poison damage'],
-  150: ['Deep Winter', [mod('nt_deepwinter', 'nt_deepwinter', 'damage', 'increased', 20, { requiredTags: ['Cold'] })], '+20% increased Cold damage'],
-  180: ['Blood Runner', [mod('nt_bloodrunner', 'nt_bloodrunner', 'damage', 'increased', 15), mod('nt_bloodrunner_hp', 'nt_bloodrunner', 'max_hp', 'flat', 10)], '+15% increased damage, +10 Max HP'],
-  210: ['Grave Colossus', [mod('nt_gravecolossus', 'nt_gravecolossus', 'max_hp_pct', 'increased', 12)], '+12% increased Max HP'],
-  240: ['Unbreakable', [mod('nt_unbreakable', 'nt_unbreakable', 'armor', 'increased', 25)], '+25% increased Armor'],
-  270: ['Minion Lords', [mod('nt_minionlords', 'nt_minionlords', 'companion_damage', 'increased', 30)], '+30% Companion damage'],
-  300: ['Shattershot', [mod('nt_shattershot', 'nt_shattershot', 'crit_chance', 'flat', 5)], '+5% Crit Chance'],
-  330: ['Ghost Steps', [mod('nt_ghoststeps', 'nt_ghoststeps', 'guard_gain', 'increased', 20)], '+20% increased Guard gain'],
-  0: ['Arcane Focus', [mod('nt_arcfocus', 'nt_arcfocus', 'energy', 'flat', 1)], '+1 Max Energy'],
+// Outer ring: r350, 33 nodes (21 minor + 12 notable), notables keyed by index.
+const outerNotableByIndex: Record<number, [string, NodeSeed['sector'], PassiveNode['modifiers'], string]> = {
+  2: ['Heart of Combustion', 'shared', [mod('nt_combustion', 'nt_combustion', 'damage', 'increased', 20, { requiredTags: ['Fire'] })], '+20% increased Fire damage'],
+  5: ['Storm Arrowhead', 'shared', [mod('nt_stormarrow', 'nt_stormarrow', 'damage', 'increased', 20, { requiredTags: ['Lightning'] })], '+20% increased Lightning damage'],
+  8: ['Astral Bulwark', 'shared', [mod('nt_astral', 'nt_astral', 'max_es_pct', 'increased', 15)], '+15% increased Max Energy Shield'],
+  11: ['Miasma Weaver', 'shared', [mod('nt_miasma', 'nt_miasma', 'poison_damage', 'increased', 35)], '+35% increased Poison damage'],
+  13: ['Deep Winter', 'shared', [mod('nt_deepwinter', 'nt_deepwinter', 'damage', 'increased', 20, { requiredTags: ['Cold'] })], '+20% increased Cold damage'],
+  16: ['Blood Runner', 'shared', [mod('nt_bloodrunner', 'nt_bloodrunner', 'damage', 'increased', 15), mod('nt_bloodrunner_hp', 'nt_bloodrunner', 'max_hp', 'flat', 10)], '+15% increased damage, +10 Max HP'],
+  18: ['Grave Colossus', 'shared', [mod('nt_gravecolossus', 'nt_gravecolossus', 'max_hp_pct', 'increased', 12)], '+12% increased Max HP'],
+  21: ['Unbreakable', 'shared', [mod('nt_unbreakable', 'nt_unbreakable', 'armor', 'increased', 25)], '+25% increased Armor'],
+  24: ['Minion Lords', 'shared', [mod('nt_minionlords', 'nt_minionlords', 'companion_damage', 'increased', 30)], '+30% Companion damage'],
+  26: ['Shattershot', 'shared', [mod('nt_shattershot', 'nt_shattershot', 'crit_chance', 'flat', 5)], '+5% Crit Chance'],
+  29: ['Ghost Steps', 'shared', [mod('nt_ghoststeps', 'nt_ghoststeps', 'guard_gain', 'increased', 20)], '+20% increased Guard gain'],
+  31: ['Arcane Focus', 'shared', [mod('nt_arcfocus', 'nt_arcfocus', 'energy', 'flat', 1)], '+1 Max Energy'],
 };
 let outerMinorCount = 0;
 for (let i = 0; i < 33; i++) {
   const angle = Math.round((i * 360) / 33);
-  if (outerNotableAngles.includes(angle) && outerNotableDefs[angle]) {
-    const [name, mods, text] = outerNotableDefs[angle];
-    seeds.push(notable(`nt_out_${angle}`, name, 'shared', 350, angle, mods, text));
+  if (outerNotableByIndex[i]) {
+    const [name, sector, mods, text] = outerNotableByIndex[i];
+    seeds.push(notable(`nt_out_${angle}`, name, sector, 350, angle, mods, text));
     continue;
   }
   const sector = angle >= 60 && angle < 120 ? 'necromancer' : angle >= 150 && angle < 270 ? 'titan' : 'mercenary';
@@ -121,7 +120,7 @@ const keystoneDefs: [number, string, PassiveNode['modifiers'], string][] = [
   [330, 'Acrobatics', [mod('ks_acro_guard', 'ks_acro', 'guard_gain', 'more', -50)], '-50% Guard from cards; Dodge Roll costs 0 Energy and fully evades AoE Slams.'],
 ];
 for (const [angle, name, mods, text] of keystoneDefs) {
-  seeds.push(notable(`ks_${angle}`, name, 'shared', 440, angle, mods, text));
+  seeds.push({ id: `ks_${angle}`, name, kind: 'keystone', sector: 'shared', radius: 440, angle, text, modifiers: mods });
 }
 
 function nearestSeeds(target: NodeSeed, pool: NodeSeed[], count: number): NodeSeed[] {
