@@ -17,7 +17,7 @@ import { rollWaystone, WAYSTONE_SCALING, ascendancyPointsForTier } from './wayst
 import {
   ANCIENTS, ARCHIVE_UPGRADES, BASE_SUPPORT_GEMS, CARD_BY_ID, CLASS_CARDS, ELITE_ENEMIES,
   BOSS_ENEMIES, STANDARD_ENEMIES, ITEM_BY_ID, UNIQUE_ITEMS, BASE_ITEMS, EVENTS, SPIRIT_BY_ID,
-  CLASS_SPIRIT_SKILLS, STARTER_DECKS, AFFLICTIONS, ALL_CARDS, QUEST_TRANSFORMS,
+  CLASS_SPIRIT_SKILLS, STARTER_DECKS, AFFLICTIONS, ALL_CARDS, QUEST_TRANSFORMS, ASCENDANCY_BY_ID,
 } from '../content/registry';
 import type { EventDef } from '../content/schema';
 
@@ -150,6 +150,18 @@ export function newRun(opts: {
     stats: { elitesSlain: 0, bossesSlain: 0, cardsPlayed: 0, totalDamageDealt: 0 },
   };
   // Pre-allocated origin is free
+  // Ascendancy auto-allocation: full earned points usable on Tier 1+ runs
+  if (state.ascendancyId) {
+    const earned = opts.meta.classAscendancyPoints[opts.classId] ?? 0;
+    const usable = opts.waystoneTier === 0 ? 0 : earned;
+    const nodeCount = Math.floor(usable / 2);
+    const asc = ASCENDANCY_BY_ID[state.ascendancyId];
+    if (asc) {
+      for (let i = 0; i < nodeCount && i < asc.nodes.length; i++) {
+        state.allocatedAscendancyNodes.push(asc.nodes[i].id);
+      }
+    }
+  }
   return state;
 }
 
@@ -373,7 +385,7 @@ export function stepRun(
       }
 
       case 'CLAIM_REWARD': {
-        if (draft.phase !== 'reward' || !draft.pendingReward) return;
+        if ((draft.phase !== 'reward' && draft.phase !== 'treasure') || !draft.pendingReward) return;
         const reward = draft.pendingReward;
         if (action.kind === 'gold') {
           draft.gold += reward.gold;
@@ -398,7 +410,7 @@ export function stepRun(
       }
 
       case 'FINISH_REWARD': {
-        if (draft.phase !== 'reward') return;
+        if (draft.phase !== 'reward' && draft.phase !== 'treasure') return;
         draft.pendingReward = null;
         draft.phase = 'map';
         draft.map.reachableNodeIds = draft.map.nodes.find((n) => n.id === draft.map.currentNodeId)?.next ?? [];
@@ -598,7 +610,7 @@ export function stepRun(
       }
 
       case 'ENTER_ENDLESS_WAVE': {
-        if (draft.phase !== 'endless_choice') return;
+        if (draft.phase !== 'endless_choice' && draft.phase !== 'victory') return;
         draft.endlessWave += 1;
         const scaling = WAYSTONE_SCALING(draft.waystone.tier);
         const waveMult = 1 + draft.endlessWave * 0.2;

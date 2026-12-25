@@ -96,19 +96,17 @@ export interface DerivedStats {
 export function collectRunModifiers(state: RunState): Modifier[] {
   const mods: Modifier[] = [];
   const pt = state.passiveTree;
+  const minorBoost = ascendancySpecials(state).has('minor_node_boost') ? 1.5 : 1;
   const allocatedNow = (id: string): boolean => pt.allocatedShared.includes(id) || pt.allocatedSet1.includes(id) || pt.allocatedSet2.includes(id);
-  for (const id of pt.allocatedShared) {
+  const nodeMods = (id: string, cond?: 'weapon_set_1' | 'weapon_set_2'): Modifier[] => {
     const node = PASSIVE_NODE_BY_ID[id];
-    if (node) mods.push(...node.modifiers);
-  }
-  for (const id of pt.allocatedSet1) {
-    const node = PASSIVE_NODE_BY_ID[id];
-    if (node) mods.push(...node.modifiers.map((m) => ({ ...m, condition: 'weapon_set_1' as const })));
-  }
-  for (const id of pt.allocatedSet2) {
-    const node = PASSIVE_NODE_BY_ID[id];
-    if (node) mods.push(...node.modifiers.map((m) => ({ ...m, condition: 'weapon_set_2' as const })));
-  }
+    if (!node) return [];
+    const scale = node.kind === 'minor' ? minorBoost : 1;
+    return node.modifiers.map((m) => ({ ...m, value: Math.round(m.value * scale), ...(cond ? { condition: cond } : {}) }));
+  };
+  for (const id of pt.allocatedShared) mods.push(...nodeMods(id));
+  for (const id of pt.allocatedSet1) mods.push(...nodeMods(id, 'weapon_set_1'));
+  for (const id of pt.allocatedSet2) mods.push(...nodeMods(id, 'weapon_set_2'));
   const asc = state.ascendancyId ? ASCENDANCY_BY_ID[state.ascendancyId] : null;
   if (asc) {
     for (const nodeId of state.allocatedAscendancyNodes) {

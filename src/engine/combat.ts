@@ -7,6 +7,7 @@ import {
   passiveKeystones, activeModifiers, sumIncreased,
 } from './damage';
 import { WAYSTONE_SCALING } from './waystone';
+import { rngFromStreams, rngToStreams } from './rng';
 
 export const QUEUE_CAP = 50;
 
@@ -165,15 +166,17 @@ export function startCombat(state: RunState, rng: RngStream, enemyDefIds: string
 export function drawCards(state: RunState, count: number): void {
   const combat = state.combat;
   if (!combat) return;
+  const rng = rngFromStreams(state.rng);
   for (let i = 0; i < count; i++) {
     if (combat.drawPile.length === 0) {
       if (combat.discardPile.length === 0) break;
-      combat.drawPile = combat.discardPile.splice(0).sort(() => Math.random() - 0.5);
+      combat.drawPile = rng.combat.shuffle(combat.discardPile.splice(0));
     }
     const card = combat.drawPile.shift();
     if (!card) break;
     combat.hand.push(card);
   }
+  state.rng = rngToStreams(rng);
 }
 
 function buildupMults(state: RunState): { stun: number; freeze: number; electrocute: number } {
@@ -808,6 +811,8 @@ export function endTurn(state: RunState, rng: RngStream, events: VisualEvent[]):
     for (const intent of enemy.intents) {
       executeIntent(state, rng, events, enemy, intent);
     }
+    // Enemy Guard only lasts until its next turn
+    enemy.guard = 0;
     if (enemy.isBoss && enemy.phase === 1 && enemy.hp < enemy.maxHp * 0.5) enemy.phase = 2;
     rollIntents(state, rng, enemy);
   }
