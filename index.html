@@ -6,7 +6,28 @@
     <title>Wraeclast Spire</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-status" style="font-family: monospace; color: #888; padding: 24px;">Loading Wraeclast Spire…</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // If the module bundle fails to load (e.g. bad asset path), show a visible
+      // error instead of a blank white screen. Clears once React mounts.
+      window.addEventListener('error', function (e) {
+        var el = document.getElementById('boot-status');
+        if (el && !window.__APP_MOUNTED__) {
+          el.style.color = '#d64545';
+          el.textContent = 'Failed to load: ' + (e.message || 'asset failed to load') +
+            ' — check that the app is served from the correct base path.';
+        }
+      }, true);
+      setTimeout(function () {
+        var el = document.getElementById('boot-status');
+        if (el && !window.__APP_MOUNTED__) {
+          el.style.color = '#d64545';
+          el.textContent = 'App did not start within 10s. The JS bundle may have failed to load (check base path / asset URLs).';
+        }
+      }, 10000);
+    </script>
   </body>
 </html>
