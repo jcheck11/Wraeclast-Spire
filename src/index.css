@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --gothic-bg: #0c0a08;
+  --gothic-panel: #1a1712;
+  --gothic-gold: #d4a94a;
+  --gothic-blood: #7a1f1f;
+}
+
+html, body, #root {
+  height: 100%;
+  background: var(--gothic-bg);
+  color: #e8e0d0;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-mono, code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+button {
+  transition: border-color 120ms, background-color 120ms;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: #3a332a; border-radius: 4px; }
+::-webkit-scrollbar-track { background: #14110c; }
